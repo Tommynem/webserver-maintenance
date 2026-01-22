@@ -1,0 +1,9 @@
+# Webserver Maintenance Script Dependencies
+# ==========================================
+
+# Required: YAML configuration parsing
+PyYAML>=6.0
+
+# Recommended: Better system statistics (CPU, memory, disk, network)
+# Falls back to /proc parsing if not available
+psutil>=5.9.0

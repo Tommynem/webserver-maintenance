@@ -1,0 +1,48 @@
+# Webserver Maintenance Script - Systemd Service
+# ===============================================
+#
+# This is a template file. The install.sh script will create the actual
+# service file at /etc/systemd/system/webserver-maintenance.service
+# with paths specific to your installation.
+#
+# Manual installation (if needed):
+#   1. Copy this file to /etc/systemd/system/webserver-maintenance.service
+#   2. Edit paths to match your installation directory
+#   3. Run: sudo systemctl daemon-reload
+#   4. Run: sudo systemctl enable webserver-maintenance.timer
+
+[Unit]
+Description=Webserver Maintenance Script
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+
+# Change these to match your setup
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/webserver-maintenance
+ExecStart=/opt/webserver-maintenance/venv/bin/python /opt/webserver-maintenance/webserver_maintenance.py --config /opt/webserver-maintenance/config.yaml
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=webserver-maintenance
+
+# Generous timeout for all checks to complete
+TimeoutStartSec=600
+
+# Run at lower priority to minimize impact on server
+Nice=10
+IOSchedulingClass=idle
+
+# Optional security hardening (uncomment if compatible with your system)
+# ProtectSystem=strict
+# ProtectHome=read-only
+# PrivateTmp=true
+# NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

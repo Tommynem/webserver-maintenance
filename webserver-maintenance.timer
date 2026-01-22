@@ -1,0 +1,56 @@
+# Webserver Maintenance Script - Systemd Timer
+# =============================================
+#
+# This is a template file. The install.sh script will create the actual
+# timer file at /etc/systemd/system/webserver-maintenance.timer
+#
+# Manual installation (if needed):
+#   1. Copy this file to /etc/systemd/system/webserver-maintenance.timer
+#   2. Run: sudo systemctl daemon-reload
+#   3. Run: sudo systemctl enable --now webserver-maintenance.timer
+#
+# Check timer status:
+#   systemctl list-timers | grep webserver-maintenance
+
+[Unit]
+Description=Webserver Maintenance Script Timer
+Documentation=https://github.com/Tommynem/webserver-maintenance
+
+[Timer]
+# =============================================================================
+# Schedule Configuration
+# =============================================================================
+#
+# Daily at 3 AM (default):
+OnCalendar=*-*-* 03:00:00
+
+# Alternative schedules (uncomment one):
+#
+# Every 6 hours:
+# OnCalendar=*-*-* 00,06,12,18:00:00
+#
+# Every 12 hours:
+# OnCalendar=*-*-* 03,15:00:00
+#
+# Weekly on Sunday at 3 AM:
+# OnCalendar=Sun *-*-* 03:00:00
+#
+# Twice daily (3 AM and 3 PM):
+# OnCalendar=*-*-* 03,15:00:00
+
+# =============================================================================
+# Timer Options
+# =============================================================================
+
+# Add random delay up to 30 minutes to avoid thundering herd
+# (useful when you have multiple servers running this)
+RandomizedDelaySec=1800
+
+# Run missed executions on startup (e.g., if server was off at 3 AM)
+Persistent=true
+
+# Allow 15 minute accuracy window (saves power on idle systems)
+AccuracySec=15min
+
+[Install]
+WantedBy=timers.target

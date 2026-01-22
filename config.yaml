@@ -1,0 +1,213 @@
+# Webserver Maintenance Script Configuration
+# ==========================================
+#
+# This file contains non-sensitive configuration settings.
+# Store sensitive credentials (SMTP passwords, etc.) in .env file.
+#
+# SETUP: Copy this file and customize the values in the sections marked
+# with ">>> CUSTOMIZE" for your specific webserver deployment.
+
+general:
+  # Hostname override (auto-detected if empty)
+  hostname: ""
+  # Logging level: DEBUG, INFO, WARNING, ERROR
+  log_level: "INFO"
+
+# =============================================================================
+# Email Configuration
+# =============================================================================
+# NOTE: Email credentials are stored in .env file for security.
+# This section only contains non-sensitive email settings.
+
+email:
+  # Subject line prefix for email notifications
+  subject_prefix: "[WebMaintenance]"
+
+# =============================================================================
+# Threshold Settings
+# =============================================================================
+# These thresholds work well for most webservers - adjust if needed.
+
+thresholds:
+  # Disk usage (percentage)
+  disk_warning: 80
+  disk_critical: 90
+
+  # Memory usage (percentage)
+  memory_warning: 80
+  memory_critical: 90
+
+  # CPU load (multiplier of core count)
+  # e.g., 0.8 on 4-core = warning at load 3.2
+  cpu_load_warning: 0.8
+  cpu_load_critical: 1.5
+
+  # Temperature (Celsius)
+  temp_warning: 75
+  temp_critical: 90
+
+  # HTTP response times (milliseconds)
+  http_response_warning_ms: 2000
+  http_response_critical_ms: 5000
+
+  # System updates
+  updates_warning: 10
+  security_updates_critical: 1
+
+  # SSH failed attempts (24 hours)
+  ssh_failed_warning: 50
+  ssh_failed_critical: 200
+
+# =============================================================================
+# Feature Toggles
+# =============================================================================
+# Enable or disable specific checks
+
+checks:
+  # System checks
+  temperature: true
+  kernel_errors: true
+
+  # Service checks
+  docker: true
+  nginx: true
+  systemd: true
+  fail2ban: true
+
+  # Database checks
+  database: true
+
+  # SSL certificate checks
+  ssl: true
+
+  # HTTP endpoint checks
+  http_endpoints: true
+
+  # Network connectivity checks
+  network: true
+
+  # Update checks
+  updates: true
+
+  # Security checks
+  ssh_logins: true
+
+# =============================================================================
+# >>> CUSTOMIZE: Docker Configuration
+# =============================================================================
+
+docker:
+  # List of container names that should be running
+  # Alert if any of these are stopped or missing
+  #
+  # Example for a typical web application:
+  #   - myapp-postgres
+  #   - myapp-backend
+  #   - myapp-frontend
+  expected_containers:
+    - postgres
+    - backend
+    - frontend
+
+# =============================================================================
+# Nginx Configuration
+# =============================================================================
+
+nginx:
+  # Path to nginx error log
+  error_log: "/var/log/nginx/error.log"
+
+  # Maximum recent errors before warning (in last 50 log lines)
+  max_recent_errors: 10
+
+  # Optional: nginx stub_status URL for connection monitoring
+  # Enable stub_status in nginx config:
+  #   location /nginx_status {
+  #       stub_status;
+  #       allow 127.0.0.1;
+  #       deny all;
+  #   }
+  status_url: ""
+
+# =============================================================================
+# >>> CUSTOMIZE: SSL Certificate Configuration
+# =============================================================================
+
+ssl:
+  # Domains to check for SSL certificate expiry
+  #
+  # Example:
+  #   - example.com
+  #   - www.example.com
+  domains:
+    - example.com
+    - www.example.com
+
+  # Warning threshold (days before expiry)
+  expiry_warning_days: 30
+
+  # Critical threshold (days before expiry)
+  expiry_critical_days: 7
+
+# =============================================================================
+# >>> CUSTOMIZE: Database Configuration
+# =============================================================================
+
+database:
+  # Docker container name running PostgreSQL
+  container: "postgres"
+
+  # Database user
+  user: "postgres"
+
+  # Database name
+  name: "app_database"
+
+# =============================================================================
+# >>> CUSTOMIZE: HTTP Endpoint Monitoring
+# =============================================================================
+# Define endpoints to monitor for availability and response time
+#
+# Example:
+#   - name: "Health Check"
+#     url: "https://example.com/health"
+#     expected_status: 200
+
+http_endpoints:
+  - name: "Homepage"
+    url: "https://example.com/"
+    expected_status: 200
+
+  - name: "Health Check"
+    url: "https://example.com/health"
+    expected_status: 200
+
+  - name: "API Health"
+    url: "https://example.com/api/health"
+    expected_status: 200
+
+# =============================================================================
+# >>> CUSTOMIZE: Systemd Services
+# =============================================================================
+
+systemd:
+  # List of services that should be running
+  # Add your application's systemd service name here
+  services:
+    - docker
+    - nginx
+    - fail2ban
+    - certbot.timer
+    # - myapp  # Add your application service
+
+# =============================================================================
+# Network Connectivity
+# =============================================================================
+
+network:
+  # External hosts to ping for connectivity check
+  check_hosts:
+    - host: "8.8.8.8"
+      name: "Google DNS"
+    - host: "1.1.1.1"
+      name: "Cloudflare DNS"
