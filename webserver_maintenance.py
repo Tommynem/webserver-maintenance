@@ -21,7 +21,7 @@ Exit Codes:
 
 import argparse
 import datetime
-import html
+from html import escape as html_escape
 import logging
 import os
 import re
@@ -1467,19 +1467,19 @@ class WebserverMaintenance:
             <div class="grid">
                 <div class="card">
                     <div class="card-title">Hostname</div>
-                    <div class="card-value">{html.escape(sys_info.get('hostname', 'Unknown'))}</div>
+                    <div class="card-value">{html_escape(sys_info.get('hostname', 'Unknown'))}</div>
                 </div>
                 <div class="card">
                     <div class="card-title">Operating System</div>
-                    <div class="card-value text-sm">{html.escape(sys_info.get('os_release', 'Unknown'))}</div>
+                    <div class="card-value text-sm">{html_escape(sys_info.get('os_release', 'Unknown'))}</div>
                 </div>
                 <div class="card">
                     <div class="card-title">Kernel</div>
-                    <div class="card-value text-sm">{html.escape(sys_info.get('kernel', 'Unknown'))}</div>
+                    <div class="card-value text-sm">{html_escape(sys_info.get('kernel', 'Unknown'))}</div>
                 </div>
                 <div class="card">
                     <div class="card-title">Uptime</div>
-                    <div class="card-value text-sm">{html.escape(sys_info.get('uptime', 'Unknown'))}</div>
+                    <div class="card-value text-sm">{html_escape(sys_info.get('uptime', 'Unknown'))}</div>
                 </div>
             </div>
         </div>
@@ -1570,10 +1570,10 @@ class WebserverMaintenance:
                 fs_status = fs.get("status", STATUS_OK)
                 html += f"""
                     <tr>
-                        <td><span class="status-dot dot-{fs_status}"></span>{html.escape(fs.get('mount', ''))}</td>
-                        <td>{html.escape(fs.get('size', ''))}</td>
-                        <td>{html.escape(fs.get('used', ''))}</td>
-                        <td>{html.escape(fs.get('available', ''))}</td>
+                        <td><span class="status-dot dot-{fs_status}"></span>{html_escape(fs.get('mount', ''))}</td>
+                        <td>{html_escape(fs.get('size', ''))}</td>
+                        <td>{html_escape(fs.get('used', ''))}</td>
+                        <td>{html_escape(fs.get('available', ''))}</td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <div class="progress-bar" style="flex: 1; min-width: 100px;">
@@ -1624,12 +1624,12 @@ class WebserverMaintenance:
             stats = container.get("stats", {})
             html += f"""
                     <tr>
-                        <td><span class="status-dot dot-{health}"></span>{html.escape(container.get('name', ''))}</td>
-                        <td>{html.escape(container.get('status', ''))}</td>
-                        <td class="text-sm">{html.escape(container.get('image', ''))}</td>
-                        <td>{html.escape(stats.get('cpu', '-'))}</td>
-                        <td>{html.escape(stats.get('memory', '-'))}</td>
-                        <td class="text-sm">{html.escape(stats.get('net_io', '-'))}</td>
+                        <td><span class="status-dot dot-{health}"></span>{html_escape(container.get('name', ''))}</td>
+                        <td>{html_escape(container.get('status', ''))}</td>
+                        <td class="text-sm">{html_escape(container.get('image', ''))}</td>
+                        <td>{html_escape(stats.get('cpu', '-'))}</td>
+                        <td>{html_escape(stats.get('memory', '-'))}</td>
+                        <td class="text-sm">{html_escape(stats.get('net_io', '-'))}</td>
                     </tr>
 """
         html += """
@@ -1685,7 +1685,7 @@ class WebserverMaintenance:
             <div class="collapse-content">
                 <pre>"""
             for error in details.get("last_errors", []):
-                html += html.escape(error) + "\n"
+                html += html_escape(error) + "\n"
             html += """</pre>
             </div>
 """
@@ -1721,8 +1721,8 @@ class WebserverMaintenance:
             cert_status = cert.get("status", STATUS_OK)
             html += f"""
                     <tr>
-                        <td><span class="status-dot dot-{cert_status}"></span>{html.escape(cert.get('domain', ''))}</td>
-                        <td>{html.escape(cert.get('expiry_date', cert.get('error', 'Unknown')))}</td>
+                        <td><span class="status-dot dot-{cert_status}"></span>{html_escape(cert.get('domain', ''))}</td>
+                        <td>{html_escape(cert.get('expiry_date', cert.get('error', 'Unknown')))}</td>
                         <td>{cert.get('days_until_expiry', '-')}</td>
                     </tr>
 """
@@ -1794,8 +1794,8 @@ class WebserverMaintenance:
             ep_status = ep.get("status", STATUS_OK)
             html += f"""
                     <tr>
-                        <td><span class="status-dot dot-{ep_status}"></span>{html.escape(ep.get('name', ''))}</td>
-                        <td class="text-sm">{html.escape(ep.get('url', ''))}</td>
+                        <td><span class="status-dot dot-{ep_status}"></span>{html_escape(ep.get('name', ''))}</td>
+                        <td class="text-sm">{html_escape(ep.get('url', ''))}</td>
                         <td>{ep.get('http_code', ep.get('error', '-'))}</td>
                         <td>{ep.get('response_time_ms', '-')} ms</td>
                     </tr>
@@ -1836,7 +1836,7 @@ class WebserverMaintenance:
             svc_status = svc.get("status", STATUS_OK)
             html += f"""
                     <tr>
-                        <td><span class="status-dot dot-{svc_status}"></span>{html.escape(svc.get('name', ''))}</td>
+                        <td><span class="status-dot dot-{svc_status}"></span>{html_escape(svc.get('name', ''))}</td>
                         <td>{'Yes' if svc.get('active') else 'No'}</td>
                         <td>{'Yes' if svc.get('enabled') else 'No'}</td>
                     </tr>
@@ -1876,7 +1876,7 @@ class WebserverMaintenance:
                 for jail in f2b.get("jails", []):
                     html += f"""
                     <tr>
-                        <td>{html.escape(jail.get('name', ''))}</td>
+                        <td>{html_escape(jail.get('name', ''))}</td>
                         <td>{jail.get('currently_banned', 0)}</td>
                         <td>{jail.get('total_banned', 0)}</td>
                     </tr>
@@ -1966,7 +1966,7 @@ class WebserverMaintenance:
             for ip_info in ssh.get("top_ips", []):
                 html += f"""
                         <tr>
-                            <td>{html.escape(ip_info.get('ip', ''))}</td>
+                            <td>{html_escape(ip_info.get('ip', ''))}</td>
                             <td>{ip_info.get('attempts', 0)}</td>
                         </tr>
 """
@@ -1983,7 +1983,7 @@ class WebserverMaintenance:
             <div class="collapse-content">
                 <pre>"""
             for error in kernel.get("errors", []):
-                html += html.escape(error) + "\n"
+                html += html_escape(error) + "\n"
             html += """</pre>
             </div>
 """
